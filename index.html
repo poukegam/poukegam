@@ -391,7 +391,13 @@ article .lhelp summary{display:flex;align-items:center;justify-content:space-bet
 .lhelp summary::-webkit-details-marker{display:none}
 article .lhelp summary:after{content:'+';font-size:20px;color:#593f83}
 article .lhelp[open] summary:after{content:'−'}
-.lhelp section{padding:14px}article .lhelp strong{display:inline;font:inherit;font-weight:750;color:inherit}article .lhelp .lexample strong{color:#d7abff}
+article .lhelp > section{padding:14px;color:#352b50}
+article .lhelp:not(.publicchat) > section > p{color:#352b50;line-height:1.55}
+article .lhelp > section > p > strong,article .lhelp .lmeter strong{color:#271942;font-weight:800}
+article .lhelp .lmeter{color:#37295a;font-weight:650}
+article .lhelp .lmeter i{border-color:#786993}
+article .lhelp p+.lmeter i:first-child{border-color:#5c389a}
+article .lhelp strong{display:inline;font:inherit;font-weight:750;color:inherit}article .lhelp .lexample strong{color:#d7abff}
 .lhelp .lexample{background:#211b32;color:#fff8ff;border-left:4px solid #ab80ff;padding:12px;border-radius:8px}
 .lhelp .lexample small{display:block;font:700 12px system-ui;letter-spacing:1px;text-transform:uppercase;color:#92eee6;margin-bottom:6px}
 .lhelp .lexample strong{color:#d7abff}
