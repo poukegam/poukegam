@@ -71,7 +71,7 @@ article b,th{color:#574276}article small{color:#704460}h3{margin:0 0 10px;font: 
 </style>
 <style>.cards{margin-top:26px}article p{line-height:1.5}nav button{min-height:44px}button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:4px}</style><h2 style="position:absolute;clip-path:inset(50%)">Ruletas</h2>
 <div class=cards><button class=card aria-pressed=false><i></i><span>Ruleta normal</span></button><button class=card aria-pressed=true><i></i><span>Ruleta LoL</span></button></div>
-<nav aria-label="Información de la ruleta seleccionada"><button>Cómo jugar</button><button>Variantes</button><button>Precios</button></nav>
+<nav aria-label="Información de la ruleta seleccionada"><button>Cómo jugar</button><button>Variantes</button><button>Precios</button><button>Crear solicitud</button></nav>
 <style>
 .sample{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;background:#eee6ff;border-radius:10px;border:1px solid #c2b1da}
 article code{font:bold 14px/1.4 monospace;color:#442c65;overflow-wrap:anywhere;user-select:all}
@@ -92,6 +92,20 @@ article code{font:bold 14px/1.4 monospace;color:#442c65;overflow-wrap:anywhere;u
 .guide .coffee em{font-style:normal;font-weight:bold;color:#00597b}
 .guide small{color:inherit;font-size:13px}
 .guide .example{font-weight:bold;display:block;margin-top:14px}
+nav{margin-left:2%;gap:3px}nav button{padding:9px clamp(5px,2vw,17px);font-size:clamp(12px,3.2vw,15px)}nav button:last-child{background:#c7c1ff}nav button[hidden],.builder [hidden]{display:none}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.fields label{font-weight:700;font-size:14px;min-width:0}
+.fields select{display:block;width:100%;margin-top:4px;border:1px solid #a59ac2;color:#2e234e;background:#fffcfa;border-radius:8px;padding:9px 5px;font:500 16px system-ui;min-height:44px}
+.fields .hero{display:grid;grid-template-columns:68px minmax(0,1fr);gap:12px;align-items:center;grid-column:1/-1}
+#face{position:relative;border-radius:14px;overflow:hidden;display:grid;place-items:center;height:68px;background:#242042;border:3px solid #deb65c;color:#ffe9b1;font:bold 24px Georgia}
+#face img{position:absolute;width:100%;height:100%;object-fit:cover}
+.receipt{background:linear-gradient(115deg,#252049,#123950);color:#fef6ea;padding:14px;border-radius:13px;box-shadow:inset 0 0 0 2px #d5b769}
+.sum{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px;flex-wrap:wrap}
+.sum strong{color:#ffda86;font:700 23px Georgia}
+.receipt .sample{margin:12px 0;background:#13152d;border:1px solid #758bb1;flex-wrap:wrap}
+.receipt code{color:#aefafa}.receipt button{background:#704bc3}
+.fine{font-size:14px;line-height:1.45}
+@media(max-width:480px){nav{margin:20px 0 0}nav button,nav button:last-child{padding:8px 3px;font-size:clamp(11px,3.25vw,14px);flex:auto}.fields{gap:9px}.receipt{padding:12px}.fields label:not(.hero){grid-column:1/-1}}
 </style><article aria-live=polite></article>
 <script>
 document.querySelector('article').addEventListener('click',async e=>{
@@ -126,13 +140,71 @@ const content=[
 <tr><td>Bloquear</td><td>300</td><td>$60</td><td>$3</td></tr>
 <tr><td>Global</td><td>600</td><td>$120</td><td>$6</td></tr>
 <tr><td>Reto</td><td>1,000</td><td>$200</td><td>$10</td></tr></table>`]]
-let current=1,tab=0
+const catalog=[["Aatrox","Aatrox",["TOP","JUNGLE"]],["Ahri","Ahri",["MID"]],["Akali","Akali",["TOP","MID"]],["Akshan","Akshan",["MID"]],["Alistar","Alistar",["SUPP"]],["Ambessa","Ambessa",["TOP","JUNGLE"]],["Amumu","Amumu",["JUNGLE","SUPP"]],["Anivia","Anivia",["TOP","MID"]],["Annie","Annie",["MID"]],["Aphelios","Aphelios",["ADC"]],["Ashe","Ashe",["ADC","SUPP"]],["AurelionSol","Aurelion Sol",["MID","ADC"]],["Aurora","Aurora",["TOP","MID"]],["Azir","Azir",["MID"]],["Bard","Bard",["SUPP"]],["Belveth","Bel'Veth",["JUNGLE"]],["Blitzcrank","Blitzcrank",["SUPP"]],["Brand","Brand",["MID","SUPP"]],["Braum","Braum",["SUPP"]],["Briar","Briar",["JUNGLE"]],["Caitlyn","Caitlyn",["ADC"]],["Camille","Camille",["TOP","SUPP"]],["Cassiopeia","Cassiopeia",["MID","ADC"]],["Chogath","Cho'Gath",["TOP","JUNGLE"]],["Corki","Corki",["ADC"]],["Darius","Darius",["TOP","JUNGLE"]],["Diana","Diana",["JUNGLE","MID"]],["DrMundo","Dr. Mundo",["TOP","JUNGLE"]],["Draven","Draven",["ADC"]],["Ekko","Ekko",["JUNGLE","MID"]],["Elise","Elise",["JUNGLE","SUPP"]],["Evelynn","Evelynn",["JUNGLE"]],["Ezreal","Ezreal",["MID","ADC"]],["Fiddlesticks","Fiddlesticks",["JUNGLE"]],["Fiora","Fiora",["TOP"]],["Fizz","Fizz",["JUNGLE","MID"]],["Galio","Galio",["MID","SUPP"]],["Gangplank","Gangplank",["TOP"]],["Garen","Garen",["TOP"]],["Gnar","Gnar",["TOP"]],["Gragas","Gragas",["TOP","JUNGLE","MID"]],["Graves","Graves",["JUNGLE"]],["Gwen","Gwen",["TOP","JUNGLE","MID"]],["Hecarim","Hecarim",["JUNGLE"]],["Heimerdinger","Heimerdinger",["TOP"]],["Hwei","Hwei",["MID","ADC","SUPP"]],["Illaoi","Illaoi",["TOP"]],["Irelia","Irelia",["TOP","MID"]],["Ivern","Ivern",["JUNGLE"]],["Janna","Janna",["SUPP"]],["JarvanIV","Jarvan IV",["JUNGLE"]],["Jax","Jax",["TOP","JUNGLE"]],["Jayce","Jayce",["TOP","JUNGLE"]],["Jhin","Jhin",["ADC"]],["Jinx","Jinx",["ADC"]],["KSante","K'Sante",["TOP"]],["Kaisa","Kai'Sa",["ADC"]],["Kalista","Kalista",["ADC"]],["Karma","Karma",["SUPP"]],["Karthus","Karthus",["JUNGLE","ADC"]],["Kassadin","Kassadin",["MID"]],["Katarina","Katarina",["MID"]],["Kayle","Kayle",["TOP","MID"]],["Kayn","Kayn",["JUNGLE"]],["Kennen","Kennen",["TOP","ADC"]],["Khazix","Kha'Zix",["JUNGLE"]],["Kindred","Kindred",["JUNGLE"]],["Kled","Kled",["TOP"]],["KogMaw","Kog'Maw",["ADC"]],["Leblanc","LeBlanc",["MID","SUPP"]],["LeeSin","Lee Sin",["JUNGLE"]],["Leona","Leona",["SUPP"]],["Lillia","Lillia",["JUNGLE"]],["Lissandra","Lissandra",["TOP","MID"]],["Locke","Locke",["JUNGLE","MID"]],["Lucian","Lucian",["ADC"]],["Lulu","Lulu",["SUPP"]],["Lux","Lux",["MID","ADC","SUPP"]],["Malphite","Malphite",["TOP","JUNGLE","MID"]],["Malzahar","Malzahar",["TOP","MID"]],["Maokai","Maokai",["TOP","SUPP"]],["MasterYi","Master Yi",["JUNGLE"]],["Mel","Mel",["MID","ADC"]],["Milio","Milio",["SUPP"]],["MissFortune","Miss Fortune",["ADC"]],["Mordekaiser","Mordekaiser",["TOP"]],["Morgana","Morgana",["SUPP"]],["Naafiri","Naafiri",["JUNGLE","MID"]],["Nami","Nami",["SUPP"]],["Nasus","Nasus",["TOP"]],["Nautilus","Nautilus",["SUPP"]],["Neeko","Neeko",["SUPP"]],["Nidalee","Nidalee",["JUNGLE"]],["Nilah","Nilah",["ADC"]],["Nocturne","Nocturne",["JUNGLE"]],["Nunu","Nunu & Willump",["JUNGLE"]],["Olaf","Olaf",["TOP"]],["Orianna","Orianna",["MID"]],["Ornn","Ornn",["TOP"]],["Pantheon","Pantheon",["TOP","JUNGLE","MID","SUPP"]],["Poppy","Poppy",["TOP","JUNGLE","SUPP"]],["Pyke","Pyke",["SUPP"]],["Qiyana","Qiyana",["JUNGLE","MID"]],["Quinn","Quinn",["TOP","JUNGLE"]],["Rakan","Rakan",["SUPP"]],["Rammus","Rammus",["JUNGLE"]],["RekSai","Rek'Sai",["JUNGLE"]],["Rell","Rell",["SUPP"]],["Renata","Renata Glasc",["SUPP"]],["Renekton","Renekton",["TOP"]],["Rengar","Rengar",["JUNGLE"]],["Riven","Riven",["TOP","MID"]],["Rumble","Rumble",["TOP"]],["Ryze","Ryze",["TOP","MID"]],["Samira","Samira",["ADC"]],["Sejuani","Sejuani",["JUNGLE"]],["Senna","Senna",["SUPP"]],["Seraphine","Seraphine",["ADC","SUPP"]],["Sett","Sett",["TOP"]],["Shaco","Shaco",["JUNGLE","SUPP"]],["Shen","Shen",["TOP","SUPP"]],["Shyvana","Shyvana",["JUNGLE"]],["Singed","Singed",["TOP"]],["Sion","Sion",["TOP","JUNGLE","MID"]],["Sivir","Sivir",["ADC"]],["Skarner","Skarner",["JUNGLE"]],["Smolder","Smolder",["ADC"]],["Sona","Sona",["SUPP"]],["Soraka","Soraka",["SUPP"]],["Swain","Swain",["TOP","MID","ADC","SUPP"]],["Sylas","Sylas",["TOP","JUNGLE","MID","SUPP"]],["Syndra","Syndra",["MID"]],["TahmKench","Tahm Kench",["TOP","SUPP"]],["Taliyah","Taliyah",["JUNGLE","MID","ADC"]],["Talon","Talon",["JUNGLE","MID"]],["Taric","Taric",["SUPP"]],["Teemo","Teemo",["TOP","JUNGLE"]],["Thresh","Thresh",["SUPP"]],["Tristana","Tristana",["ADC"]],["Trundle","Trundle",["TOP","JUNGLE"]],["Tryndamere","Tryndamere",["TOP"]],["TwistedFate","Twisted Fate",["MID"]],["Twitch","Twitch",["ADC"]],["Udyr","Udyr",["TOP","JUNGLE"]],["Urgot","Urgot",["TOP"]],["Varus","Varus",["ADC"]],["Vayne","Vayne",["TOP","ADC"]],["Veigar","Veigar",["MID","ADC"]],["Velkoz","Vel'Koz",["MID","ADC","SUPP"]],["Vex","Vex",["MID"]],["Vi","Vi",["JUNGLE"]],["Viego","Viego",["JUNGLE"]],["Viktor","Viktor",["MID","ADC"]],["Vladimir","Vladimir",["TOP","MID"]],["Volibear","Volibear",["TOP","JUNGLE"]],["Warwick","Warwick",["TOP","JUNGLE"]],["MonkeyKing","Wukong",["TOP","JUNGLE"]],["Xayah","Xayah",["ADC"]],["Xerath","Xerath",["MID","ADC","SUPP"]],["XinZhao","Xin Zhao",["JUNGLE"]],["Yasuo","Yasuo",["TOP","MID","ADC"]],["Yone","Yone",["TOP","MID"]],["Yorick","Yorick",["TOP"]],["Yunara","Yunara",["ADC"]],["Yuumi","Yuumi",["SUPP"]],["Zaahen","Zaahen",["TOP","JUNGLE"]],["Zac","Zac",["TOP","JUNGLE"]],["Zed","Zed",["TOP","JUNGLE","MID"]],["Zeri","Zeri",["ADC"]],["Ziggs","Ziggs",["MID","ADC"]],["Zilean","Zilean",["SUPP"]],["Zoe","Zoe",["MID","SUPP"]],["Zyra","Zyra",["JUNGLE","MID","SUPP"]]]
+const roles=['TOP','JUNGLE','MID','ADC','SUPP']
+const actions=['agregar','bloquear','global','reto']
+const pick={action:0,champ:'Warwick',amount:1,method:'bits',role:'TOP'}
+function calculate(p){
+ const a=p.action,champ=catalog.find(c=>c[0]===p.champ)
+ const positions=a===1?champ[2]:a===3?roles:[]
+ const role=positions.includes(p.role)?p.role:positions[0]
+ const n=a===1||a===2?1:p.amount
+ const [, ,b,m,u]=requests[a]
+ const price=b*n
+ const msg=actions[a]+' '+champ[1]+(role?' '+role:'')+(n>1?' x'+n:'')
+ return {msg,full:(p.method==='bits'?'Cheer'+price+' ':'')+msg,total:p.method==='bits'?price+' Bits':'$'+(p.method==='mxn'?m:u)*n+' '+p.method.toUpperCase(),champ,positions,role,n}
+}
+const options=(pairs,v)=>pairs.map(([id,name])=>'<option value="'+id+'"'+(id==v?' selected':'')+'>'+name+'</option>').join('')
+const builder=`<div class="builder">
+<h3>Arma tu solicitud</h3>
+<small>Tarifa básica de prueba · Pagos desactivados</small>
+<div class="fields">
+<label>Acción<select id="action">${options(actions.map((a,i)=>[i,requests[i][0]]),0)}</select></label>
+<label>Método<select id="method"><option value="bits">Twitch · Bits</option><option value="mxn">Ko-fi · MXN</option><option value="usd">Ko-fi · USD</option></select></label>
+<label class="hero"><span id="face"></span><span>Campeón<select id="champ">${options(catalog,pick.champ)}</select></span></label>
+<label id="position">Rol<select id="role"></select></label>
+<label id="quantity">Cantidad<select id="amount">${options([1,2,3,4,5].map(n=>[n,n]),1)}</select></label>
+</div>
+<div id="result" aria-live="polite"></div>
+<p class="fine">Comprueba la tarifa vigente con <b>!precioslol</b> antes de usar el mensaje. Esta guía no envía pagos ni comprueba bloqueos en vivo.</p>
+</div>`
+function refresh(){
+ const el=id=>document.getElementById(id)
+ const {msg,full,total,champ,positions,role,n}=calculate(pick)
+ for(const k of ['action','method','champ','amount'])el(k).value=pick[k]
+ el('position').hidden=!role
+ el('quantity').hidden=pick.action===1||pick.action===2
+ el('role').innerHTML=options(positions.map(r=>[r,r]),role)
+ if(role)pick.role=role
+ if(el('face').dataset.champ!==champ[0]){
+  const pic=new Image()
+  pic.alt='';pic.onerror=()=>pic.remove()
+  el('face').textContent=champ[1].slice(0,2)
+  el('face').dataset.champ=champ[0]
+  el('face').append(pic)
+  pic.src='https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/'+champ[0]+'.png'
+ }
+ const bits=pick.method==='bits'
+ el('result').innerHTML=`<div class="receipt"><div class="sum"><span>${bits?'Twitch':'Ko-fi'} · ${n} ${n===1?'unidad':'unidades'}</span><strong>${total}</strong></div>
+ <div class="sample"><code>${full}</code><button type="button" aria-label="Copiar solicitud">Copiar</button></div>
+ <div class="fine">${bits?'Incluye la solicitud en el mismo Cheer. Si Twitch ya puso los Bits, añade solo <code>'+msg+'</code>.':'Pega el texto en el mensaje de la donación antes de confirmar.'}</div></div>`
+}
+document.querySelector('article').addEventListener('change',({target:t})=>{
+ if(!t.closest('.builder'))return
+ pick[t.id]=['action','amount'].includes(t.id)?Number(t.value):t.value
+ if(t.id==='action')pick.amount=1
+ refresh()
+})
+
+let current=1,tab=3
 const cards=document.querySelectorAll('.card'),tabs=document.querySelectorAll('nav button')
 function render(){
+tabs[3].hidden=current!==1
 cards.forEach((el,i)=>el.setAttribute('aria-pressed',i===current))
 tabs.forEach((el,i)=>el.setAttribute('aria-pressed',i===tab))
+if(tab===3){document.querySelector('article').innerHTML=builder;refresh();return}
 document.querySelector('article').innerHTML='<h3>'+(current===1?'League of Legends':'Ruleta normal')+'</h3>'+(current===1?(tab===0?guide:'<div class=guide>'+reminder+'</div>'):'')+content[current][tab]}
-cards.forEach((el,i)=>el.onclick=()=>{current=i;tab=0;render()})
+cards.forEach((el,i)=>el.onclick=()=>{current=i;tab=i===1?3:0;render()})
 tabs.forEach((el,i)=>el.onclick=()=>{tab=i;render()})
 render()
 document.querySelectorAll('.row button').forEach(b=>b.onclick=()=>document.getElementById('note').textContent='Enlace de '+b.getAttribute('aria-label')+' pendiente de configurar.')
