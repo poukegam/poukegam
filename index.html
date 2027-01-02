@@ -82,6 +82,78 @@ article b,th{color:#574276}article small{color:#704460}h3{margin:0 0 10px;font: 
 @media(prefers-reduced-motion:reduce){.portal .row>*{transition:none;transform:none!important}}
 </style>
 <style>.cards{margin-top:26px}article p{line-height:1.5}nav button{min-height:44px}button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:4px}</style><h2 style="position:absolute;clip-path:inset(50%)">Ruletas</h2>
+<div id="extensible" style="margin:22px auto 0;scroll-margin-top:14px"></div>
+<template id="ext-template">
+<style>
+*{box-sizing:border-box}details{color:#fff6e9;border:1px solid #bd9a6e;border-radius:13px;background:linear-gradient(120deg,#382253,#191936);box-shadow:inset 0 0 22px #ad78ff12;font:15px/1.45 system-ui}summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:13px;padding:15px 18px}summary::-webkit-details-marker{display:none}summary:after{content:'+';margin-left:auto;font-size:25px;color:#ffda95}details[open] summary:after{content:'−'}summary b{display:block;font: bold 21px Georgia;color:#ffe2a9}summary span{font-size:14px;color:#e8dafa}svg{width:34px;flex:none;color:#ffd99a}section{padding:0 18px 18px}p,footer{color:#ddd3ef;font-size:14px;margin:0 0 15px}label{display:block;font-weight:bold;margin:0 0 5px}input,select,button{font:inherit;color:inherit;background:#191530;border:1px solid #8872aa;border-radius:8px;padding:10px;cursor:pointer}select,input{font-size:16px;width:100%}input{cursor:text}button{font-size:14px;font-weight:bold;padding:7px 11px}button:hover,button[aria-pressed=true]{background:#ffdfa7;color:#301c45;border-color:#ffdfa7}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}aside{padding:15px;background:#101229;margin-top:14px;border-radius:10px}output{display:block;color:#7cf4da;font-size:clamp(24px,5vw,34px);font-weight:bold;overflow-wrap:anywhere}.line{display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px;border-top:1px solid #ffffff26;padding-top:9px;margin:7px 0}em{font-style:normal;font-weight:bold}small{color:#d1c3e6}h2{font: bold 20px Georgia;color:#ffe2a9;margin:22px 0 6px}table{width:100%;border-collapse:collapse;text-align:left}td,th{border-bottom:1px solid #ffffff21;padding:7px 4px;font-size:14px}td:last-child{color:#95f5de;font-weight:bold}th{color:#ffe5b5}tr.active{background:#ffffff10}footer{margin:14px 0 0}#error{color:#ffbfba} @media(max-width:520px){.fields{grid-template-columns:1fr}section{padding:0 11px 14px}summary{padding:12px;gap:9px}td,th{font-size:13px}td button{padding:6px}svg{width:26px}}
+</style>
+<details><summary><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="16" cy="18" r="12"/><path d="M12 2h8M16 2v4M16 11v7l5 3M25 9l3-3"/></svg><span><b>Extensible</b>Tabla de precios y calculadora de tiempo</span></summary>
+<section><p>Empezamos con 6 horas. Cada $2 MXN suma un minuto. El reloj se pausa mientras duermo.</p>
+<div id="calc"><div class="fields"><div><label for="type">Tipo de aporte</label><select id="type"></select></div><div><label id="label" for="qty">Cantidad</label><input id="qty" inputmode="numeric" maxlength="14" value="500" autocomplete="off" aria-describedby="error"></div></div>
+<div id="chips" class="chips"></div><div role="alert" id="error"></div>
+
+<aside aria-live="polite" aria-atomic="true"><b>Tiempo que agregas</b><output id="add"></output><div class="line"><span>Con las 6 h iniciales</span><em id="total"></em></div><small>Ejemplo con tu aporte. El reloj en vivo puede marcar otro tiempo.</small></aside>
+</div>
+<h2>Precios y tiempos</h2><p>Elige una cantidad de la tabla para calcularla arriba.</p>
+<table><thead><tr><th>Aporte</th><th>Cantidad</th><th>Tiempo extra</th></tr></thead><tbody id="rows"></tbody></table>
+<footer>Para el cálculo, 1 bit suma 6 segundos. Usamos $20 MXN por dólar para el extensible. Los bits se calculan por cantidad enviada. El precio de compra de bits y suscripciones puede variar. Las subs regaladas y las renovaciones suman según su nivel.</footer>
+</section></details></template>
+<script>
+;(()=>{
+const host=document.getElementById('extensible'),root=host.attachShadow({mode:'open'})
+root.append(document.getElementById('ext-template').content.cloneNode(true))
+
+
+const $=id=>root.getElementById(id)
+const types=[
+ ['Bits',6,[10,50,100,500,1000,5000],'Cantidad de bits'],
+ ['Ko-fi · MXN',30,[10,20,50,100,200,500],'Pesos mexicanos'],
+ ['Ko-fi · USD',600,[1,2,5,10,20,50],'Dólares'],
+ ['Prime',600,[1],'Suscripción Prime'],
+ ['Tier 1',600,[1,5,10,25,50,100],'Cantidad de suscripciones'],
+ ['Tier 2',1200,[1,5,10,25,50,100],'Cantidad de suscripciones'],
+ ['Tier 3',3000,[1,5,10,25,50,100],'Cantidad de suscripciones']]
+const fmt=n=>n.toLocaleString('es-MX')
+function time(s){
+ let h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=Math.round(s%60*10)/10
+ return [h&&fmt(h)+' h',m&&m+' min',r&&r+' s'].filter(Boolean).join(' ')||'0 s'
+}
+function update(){
+ let i=+$('type').value,txt=$('qty').value.trim().replace(',','.'),n=Number(txt),money=i===1||i===2
+ let ok=(money?/^\d{1,9}(\.\d{1,2})?$/:/^\d{1,9}$/).test(txt)&&n>0&&(i!==3||n===1)
+ $('error').textContent=ok?'':money?'Escribe un monto positivo con hasta dos decimales, sin separador de miles.':'Escribe un número entero positivo sin separador de miles.'
+ $('qty').setAttribute('aria-invalid',String(!ok))
+ let s=Math.round(n*types[i][1]*10)/10
+ $('add').textContent=ok?'+'+time(s):'—'
+ $('total').textContent=ok?time(21600+s):'—'
+ for(const b of $('chips').children)b.setAttribute('aria-pressed',String(ok&&+b.value===n))
+ for(const row of $('rows').children)row.classList.toggle('active',ok&&row.dataset.key===i+'-'+n)
+}
+function choose(i,n){
+ $('type').value=i
+ $('qty').value=n
+ $('qty').readOnly=i===3
+ $('qty').inputMode=i===1||i===2?'decimal':'numeric'
+ $('label').textContent=types[i][3]
+ $('chips').replaceChildren()
+ for(const k of types[i][2]){
+ let b=document.createElement('button');b.value=k;b.textContent=fmt(k);b.onclick=()=>{$('qty').value=k;update()};$('chips').append(b)}
+ update()
+}
+types.forEach(([name,rate,values],i)=>{
+ $('type').add(new Option(name,i))
+ for(const n of i<3?values:[1]){
+ let tr=$('rows').insertRow();tr.dataset.key=i+'-'+n;tr.insertCell().textContent=name
+ let b=document.createElement('button');b.textContent=(i===1||i===2?'$':'')+fmt(n);b.setAttribute('aria-label','Calcular '+n+' · '+name)
+ b.onclick=()=>{choose(i,n);$('calc').scrollIntoView({block:'center'});$('qty').focus({preventScroll:true})}
+ tr.insertCell().append(b);tr.insertCell().textContent=time(rate*n)
+ }
+})
+$('qty').oninput=update;$('type').onchange=()=>{let i=+$('type').value;choose(i,[500,100,5,1,1,1,1][i])};choose(0,500)
+function openCalc(){if(location.hash==='#extensible'){root.querySelector('details').open=true;host.scrollIntoView({block:'start'})}}
+window.addEventListener('hashchange',openCalc);window.addEventListener('load',openCalc);openCalc()
+})()
+</script>
 <div class=cards><button class=card aria-pressed=false><i></i><span>Ruleta normal</span></button><button class=card aria-pressed=true><i></i><span>Ruleta LoL</span></button></div>
 <nav aria-label="Información de la ruleta seleccionada"><button>Cómo jugar</button><button>Variantes</button><button>Precios</button><button>Crear solicitud</button><button>Álbum</button></nav>
 <style>
